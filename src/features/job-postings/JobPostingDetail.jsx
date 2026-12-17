@@ -1,4 +1,5 @@
 import { ReviewerListSkeleton } from './ReviewerListSkeleton.jsx';
+import { ReviewerCardGroupStrip } from './ReviewerCardGroupStrip.jsx';
 import { toggleArrayValue } from '../../utils/array.js';
 import { downloadCsv } from '../../utils/csv.js';
 import { getBriefById } from '../briefs/briefApi.js';
@@ -32,7 +33,6 @@ import {
   Users,
   X,
   Heart,
-  Info,
 } from '@phosphor-icons/react';
 import { SEED_JOB_POSTINGS } from './jobPostingSeeds.js';
 import { getJobPostings } from './jobPostingApi.js';
@@ -51,6 +51,13 @@ const REVIEWER_TABLE_COLGROUP = (
     <col style={{ width: '24%' }} />
   </colgroup>
 );
+
+// Number of jobs the social has already reviewed; zero stays visible, missing data shows "-".
+const formatReviewedCount = (reviewer) => {
+  const { reviewed } = reviewer;
+  if (reviewed === null || reviewed === undefined || reviewed === '') return '-';
+  return Number.isFinite(Number(reviewed)) ? Number(reviewed).toLocaleString('en-US') : '-';
+};
 
 export function JobPostingDetail() {
   const formatNumber = (val) => {
@@ -244,15 +251,6 @@ export function JobPostingDetail() {
   };
   const toggleGroupExpanded = (groupId) =>
     setCollapsedGroupIds((current) => toggleArrayValue(current, groupId));
-  // "+N social อยู่ในแท็บ X" for socials of this person that sit in other status tabs.
-  const getOtherTabNote = (group) => {
-    if (!group.profile) return '';
-    const counts = REVIEWER_STATUS_TABS.filter((tab) => tab !== activeTab)
-      .map((tab) => [tab, group.allSocials.filter((item) => matchesTab(item, tab)).length])
-      .filter(([, count]) => count > 0);
-    if (!counts.length) return '';
-    return counts.map(([tab, count]) => `+${count} social อยู่ในแท็บ “${tab}”`).join(' · ');
-  };
   const renderGroupHeader = (group) => {
     return (
       <InfluencerGroupHeader
@@ -411,6 +409,9 @@ export function JobPostingDetail() {
           <span style={{ display: 'flex', gap: '4px' }}>
             <span style={{ color: '#8793a5' }}>Est. Reach:</span> {formatNumber(item.estReach)}
           </span>
+          <span style={{ display: 'flex', gap: '4px' }}>
+            <span style={{ color: '#8793a5' }}>Reviewed:</span> {formatReviewedCount(item)}
+          </span>
         </div>
       </td>
       <td style={{ padding: '16px' }}>
@@ -430,18 +431,18 @@ export function JobPostingDetail() {
       <td style={{ padding: '16px' }}>{decisionActions(item)}</td>
     </tr>
   );
-  const renderReviewerCard = (item) => (
+  // Card view: every card carries its Influencer profile header (no group checkbox, collapse
+  // or other-tab note).
+  const renderReviewerCard = (item, group) => (
     <div
       key={item.id}
-      className={`job-reviewer-card ${selectedReviewerIds.includes(item.id) ? 'is-selected' : ''} ${getBriefSelectionClass(item)}`}
-      style={{
-        background: 'white',
-        borderRadius: '12px',
-        border: '1px solid #dfe5ed',
-        overflow: 'hidden',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
-      }}
+      className={`job-reviewer-card is-grouped ${selectedReviewerIds.includes(item.id) ? 'is-selected' : ''} ${getBriefSelectionClass(item)}`}
     >
+      <ReviewerCardGroupStrip
+        group={group}
+        position={group.reviewers.indexOf(item) + 1}
+        total={group.reviewers.length}
+      />
       <div
         style={{
           padding: '16px',
@@ -587,6 +588,28 @@ export function JobPostingDetail() {
               }}
             >
               {formatNumber(item.estReach)}
+            </span>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              gap: '6px',
+            }}
+          >
+            <span
+              style={{
+                color: '#8793a5',
+                width: '110px',
+              }}
+            >
+              REVIEWED :
+            </span>
+            <span
+              style={{
+                fontWeight: '700',
+              }}
+            >
+              {formatReviewedCount(item)}
             </span>
           </div>
           <div
@@ -1023,38 +1046,15 @@ export function JobPostingDetail() {
                           <tbody>{pageReviewers.map((item) => renderReviewerRow(item))}</tbody>
                         </table>
                       )}
-                      {getOtherTabNote(group) && (
-                        <p className="reviewer-group-note">
-                          <Info size={16} /> {getOtherTabNote(group)}
-                        </p>
-                      )}
                     </section>
                   ))}
                 </div>
               </div>
             ) : (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
-                  gap: '24px',
-                }}
-              >
-                {paginatedGroups.map(({ group, pageReviewers }) => (
-                  <section key={group.id} className="reviewer-group-block">
-                    {renderGroupHeader(group)}
-                    {!collapsedGroupIds.includes(group.id) && (
-                      <div className="reviewer-group-cards">
-                        {pageReviewers.map(renderReviewerCard)}
-                      </div>
-                    )}
-                    {getOtherTabNote(group) && (
-                      <p className="reviewer-group-note">
-                        <Info size={16} /> {getOtherTabNote(group)}
-                      </p>
-                    )}
-                  </section>
-                ))}
+              <div className="reviewer-card-flow">
+                {paginatedGroups.flatMap(({ group, pageReviewers }) =>
+                  pageReviewers.map((item) => renderReviewerCard(item, group)),
+                )}
               </div>
             )}
             {totalPages > 1 && (

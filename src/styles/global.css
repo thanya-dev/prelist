@@ -5875,15 +5875,6 @@
   .reviewer-group-table tbody tr:first-child {
     border-top: 1px solid #e2e8f0;
   }
-  .reviewer-group-note {
-    @apply m-0 px-4 py-2 text-sm;
-    color: #64748b;
-    background: #fafaff;
-    border-top: 1px solid #e2e8f0;
-  }
-  .reviewer-group-note svg {
-    vertical-align: -3px;
-  }
 
   .reviewer-group-block {
     grid-column: 1 / -1;
@@ -5891,14 +5882,64 @@
     overflow: clip;
     border-color: #ddd6fe;
   }
-  .reviewer-group-cards {
-    @apply grid gap-4 p-4;
+  /* Card view: one continuous left-to-right grid. Cards of the same Influencer profile stay
+     adjacent and may wrap onto the next row; equal columns and rows keep every card the same
+     size. Each card's profile header (name + "n / N") ties it to its group. */
+  .reviewer-card-flow {
+    @apply grid gap-4;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    grid-auto-rows: 1fr;
+  }
+  .job-reviewer-card.is-grouped {
+    @apply overflow-hidden rounded-xl border bg-white;
+    border-color: #dfe5ed;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  }
+  /* Same pale purple / grey as the Table view's profile header; fixed two lines (name, then
+     gender · age) keep every header the same height. */
+  .reviewer-card-group-strip {
+    @apply flex items-center gap-3 px-4 py-2.5;
+    min-height: 64px;
+    box-sizing: border-box;
+    background: #f5f3ff;
+    border-bottom: 1px solid #ede9fe;
+  }
+  .reviewer-card-group-strip.is-unprofiled {
+    background: #f8fafc;
+    border-bottom-color: #e2e8f0;
+  }
+  .reviewer-card-group-identity {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+  .reviewer-card-group-identity strong {
+    @apply truncate text-sm font-semibold;
+    line-height: 22px;
+    color: #1e293b;
+  }
+  .reviewer-card-group-identity .influencer-profile-link {
+    @apply min-w-0 max-w-full;
+  }
+  .reviewer-card-group-identity .influencer-profile-link svg {
+    @apply flex-none;
+    color: #94a3b8;
+  }
+  .reviewer-card-group-identity .influencer-profile-link:hover strong,
+  .reviewer-card-group-identity .influencer-profile-link:hover svg {
+    color: #3b28cc;
+  }
+  .reviewer-card-group-demo {
+    @apply inline-flex min-w-0 items-center gap-1 text-xs;
+    line-height: 18px;
+    color: #64748b;
+  }
+  .reviewer-card-group-position {
+    @apply flex-none text-xs font-medium;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
   }
 
   @media (max-width: 760px) {
-    .reviewer-group-table-list .influencer-group-header,
-    .reviewer-group-table-list .reviewer-group-note {
+    .reviewer-group-table-list .influencer-group-header {
       position: sticky;
       left: 0;
       max-width: calc(100vw - 32px);

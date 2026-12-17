@@ -8,7 +8,7 @@ export function ReviewerListSkeleton({ viewMode, count = 6 }) {
         aria-hidden="true"
         className={
           viewMode === 'card'
-            ? 'grid gap-6 grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))]'
+            ? 'grid auto-rows-fr gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))]'
             : 'overflow-x-auto rounded-xl border border-[#dfe5ed] bg-white'
         }
       >
@@ -16,7 +16,7 @@ export function ReviewerListSkeleton({ viewMode, count = 6 }) {
           viewMode === 'card' ? (
             <div
               key={index}
-              className="rounded-xl border border-[#dfe5ed] bg-white overflow-hidden"
+              className="rounded-xl border border-t-4 border-[#dfe5ed] border-t-[#ddd6fe] bg-white overflow-hidden"
             >
               <div className="flex flex-col gap-4 p-4">
                 <div className="flex items-center gap-2">
